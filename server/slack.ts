@@ -17,6 +17,7 @@ import { addChannelApi } from './routes/channels.ts';
 import { getPerson, isMultiplayer } from './people.ts';
 import { asideUrls, BOLD, BOLD_ITALIC, BOLD_UNDER, botTaken, claimCode, dropCodes, unbold, inOrder, inbound, keyOf, linkCode, ownWords, pairSafe, personOfKey, registerChannel, saveFile, say, store, type Channel } from './channels.ts';
 import { clip } from '../web/imagerefs.ts';
+import { plainInput } from '../web/textin.ts';
 
 /** `names`: how each allowed user is called ("Ada Lovelace"), shown next to their id in Settings. */
 type DmCursor = { channel: string; lastTs?: string };
@@ -395,7 +396,11 @@ async function rememberName(person: string | null, token: string, user: string) 
 }
 
 /** "new", "stop", "help" as a plain message or from /taskdesk: the core's commands. */
-const asCommand = (t: string) => (/^\/?(new|neu|stop|help|start)$/i.test(t.trim()) ? `/${t.trim().replace(/^\//, '').toLowerCase()}` : t);
+const asCommand = (t: string) => {
+  // "／stop", "ｓｔｏｐ" from a Chinese or Japanese keyboard too (web/textin.ts).
+  const p = plainInput(t).trim();
+  return /^\/?(new|neu|stop|help|start)$/i.test(p) ? `/${p.replace(/^\//, '').toLowerCase()}` : t;
+};
 
 type HistoryRes = {
   messages?: Omit<MsgEvent, 'channel' | 'channel_type'>[];

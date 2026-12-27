@@ -23,6 +23,7 @@ import type { IssueStatus } from '../web/issues.ts';
 import { personZone } from './cronzone.ts';
 import { wallOf } from '../web/wallclock.ts';
 import { clip } from '../web/imagerefs.ts';
+import { plainInput } from '../web/textin.ts';
 
 export type ImportResult = { added: number; updated: number; skipped: number; groups: string[] };
 
@@ -434,8 +435,9 @@ export function csvStatus(s: string): IssueStatus {
 
 /** Priority words or numbers → 0 none, 1 urgent … 4 low (Linear's scale). */
 export function csvPriority(s: string): number {
-  // Ignore negated words but keep any other priority in the cell, e.g. "P3 - Not urgent".
-  const v = s.trim().toLowerCase().replace(/\b(?:not[\s-]+|non[\s-]*)(?:urgent|highest|critical|blocker)\b/g, '');
+  // Ignore negated words but keep any other priority in the cell, e.g. "P3 - Not urgent". Full-width digits and letters
+  // read as ASCII (web/textin.ts).
+  const v = plainInput(s).trim().toLowerCase().replace(/\b(?:not[\s-]+|non[\s-]*)(?:urgent|highest|critical|blocker)\b/g, '');
   if (/^[1-4]$/.test(v)) return Number(v);
   if (/urgent|highest|critical|blocker|\bp0\b/.test(v)) return 1;
   if (/high|\bp1\b|major/.test(v)) return 2;
@@ -462,7 +464,7 @@ const NUMERIC_DATE = /^(\d{1,2})([/-])(\d{1,2})\2(\d{2,4})/;
 export function dayFirstDates(cells: string[]): boolean {
   let dayFirst = false;
   for (const cell of cells) {
-    const match = NUMERIC_DATE.exec(cell.trim());
+    const match = NUMERIC_DATE.exec(plainInput(cell).trim());
     if (!match) continue;
     const [first, second, year] = [match[1], match[3], match[4]].map(Number);
     // Only a real date can decide the order. A valid US date still wins in a mixed column.
@@ -483,7 +485,8 @@ function dayInZone(ms: number, tz?: string | null): string | null {
  *  and Unix time in milliseconds or seconds (ClickUp's Due Date and Date Created; the text is in its "… Text" columns),
  *  as the day it is in `tz` (the person's zone, personZone; the service's own without one). */
 export function csvDate(s: string, dayFirst = false, tz?: string | null): string | null {
-  const v = s.trim();
+  // "２０２６－１２－１６" from a Chinese or Japanese spreadsheet reads like its ASCII form (web/textin.ts).
+  const v = plainInput(s).trim();
   if (/^\d{10}(?:\d{3})?$/.test(v)) {
     // ClickUp keeps a day without a time at 4:00 where the person set it: in UTC that is still the day before for
     // anyone more than 4 hours east, so a server reads the day in the person's zone (#4696).
