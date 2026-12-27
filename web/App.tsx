@@ -5810,7 +5810,7 @@ export function App() {
         id: `tab-${t.id}`,
         label: tr("Go to {tab}", { tab: tr(tabName(t.id)) }),
         group: "View",
-        keys: `⌘ ${TABS.indexOf(t) + 1}`,
+        keys: `G ${t.key}`,
         run: () => switchTab(t.id),
       })),
       {

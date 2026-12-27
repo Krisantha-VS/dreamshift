@@ -89,3 +89,8 @@ test("palette: every '⌘K → …' in server messages and docs names a command 
   assert.ok(found("Model…") && found("Run this chat on…") && !found("Change the model of this chat"), "the matching rule");
   assert.deepEqual(refs.filter((r) => !found(r.phrase)).map((r) => `${r.where}: ⌘K → ${r.phrase}`), []);
 });
+
+// ⌘1–9 opens the Nth sidebar row (web/sidejump.ts), so the tab commands show their G chord (G I, G W, G A, G R, G F), not ⌘ and a number.
+test("palette: no command shows ⌘ and a digit, that belongs to the sidebar rows", () => {
+  assert.deepEqual([...block.matchAll(/\bkeys: [`"]⌘\s*(?:\d|\$\{)[^\n]*/g)].map((m) => m[0]), []);
+});
