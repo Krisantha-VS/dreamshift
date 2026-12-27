@@ -119,12 +119,12 @@ class MessageActionsTest {
         )
     }
 
-    /** A link ends at the punctuation of other scripts, as on the web (web/urlfind.ts URL_STOP, web/panellinks.test.ts). */
+    /** A link ends at the punctuation of every script, letters and symbols stay in it, as on the web (web/urlfind.ts urlChar). */
     @Test
     fun chatLinksEndAtOtherScriptsPunctuation() {
-        val evs = listOf(ChatEvent(id = "a1", at = 1.0, kind = "assistant", text = "见 https://example.com/a，然后 https://example.com/b「x」 और https://example.com/c। y https://example.com/d، z"))
+        val evs = listOf(ChatEvent(id = "a1", at = 1.0, kind = "assistant", text = "见 https://example.com/a，然后 https://example.com/b「x」 और https://example.com/c। y https://example.com/d، z https://example.com/e། ཀ https://example.com/f։ ա https://example.com/路/é?x=€"))
         assertEquals(
-            listOf("https://example.com/a", "https://example.com/b", "https://example.com/c", "https://example.com/d"),
+            listOf("https://example.com/a", "https://example.com/b", "https://example.com/c", "https://example.com/d", "https://example.com/e", "https://example.com/f", "https://example.com/路/é?x=€"),
             ChatLinks.extract(evs).map { it.url },
         )
     }

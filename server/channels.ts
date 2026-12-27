@@ -36,7 +36,7 @@ import { setAside } from './setaside.ts';
 import { getSettings, type Language } from './settings.ts';
 import { serverTextIn } from '../web/i18n/server.ts';
 import { clip } from '../web/imagerefs.ts';
-import { URL_STOP } from '../web/urlfind.ts';
+import { urlChar } from '../web/urlfind.ts';
 
 export type ChannelId = 'whatsapp' | 'telegram' | 'slack' | 'discord' | 'email' | 'imessage';
 export const CHANNEL_IDS: ChannelId[] = ['whatsapp', 'telegram', 'slack', 'discord', 'email', 'imessage'];
@@ -298,11 +298,11 @@ export const BOLD = /(?<!\/(?=\*\*\/))\*\*(?!\s)((?:(?!\*\*).|(?<=\/)\*\*(?=\/))
 /** A heading's own bold marks (`## **Summary**`): the heading is bold already, and a bold inside it would close it. */
 export const unbold = (h: string) => h.replace(BOLD_ITALIC, '$1$2$3$4').replace(BOLD, '$1').replace(BOLD_UNDER, '$1');
 
-const BARE_URL = new RegExp(String.raw`https?:\/\/[^\s<>\u0000${URL_STOP}]+`, 'gi');
+const BARE_URL = new RegExp(String.raw`https?:\/\/${urlChar(String.raw`<>\u0000`)}+`, 'giu');
 /** Bare web addresses in the text, each replaced by `aside(url)`, so no mark rule (`__init__`, `*`, `~~`) runs inside
  *  one: `…/pkg/__init__.py` stays a working address. As GitHub's autolinks: the address ends before a space or `<`,
  *  and the punctuation that ends a sentence after it (`.`, `,`, `)` without its `(`, a closing `**`) is not part of it.
- *  The `\u0000` of a part set aside already ends it too, and so does the punctuation of other scripts (`URL_STOP`
+ *  The `\u0000` of a part set aside already ends it too, and so does the punctuation of every other script (`urlChar`
  *  in `web/urlfind.ts`, as for mail's links), which has no space after it. A Markdown autolink in text escaped already
  *  (`toTelegram`, `toSlack`: `&lt;https://…&gt;`, `&lt;ada@example.com&gt;`) is its address without the brackets, as
  *  `toChatText` keeps it. */

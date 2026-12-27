@@ -1,9 +1,9 @@
 import type { SlackView } from "../kit/lib/slackview.mjs";
 import { fold, rankBy, terms } from "./search.ts";
-import { URL_STOP } from "./urlfind.ts";
+import { urlChar } from "./urlfind.ts";
 
-/** A bare web address in a reply: it ends at a space, `<` or the punctuation of other scripts (web/urlfind.ts). */
-const BARE_URL = new RegExp(String.raw`https?:\/\/[^\s<>${URL_STOP}]+`, "gi");
+/** A bare web address in a reply: it ends at a space, `<` or the punctuation of every other script (web/urlfind.ts). */
+const BARE_URL = new RegExp(String.raw`https?:\/\/${urlChar("<>")}+`, "giu");
 
 // Slack's message format for the Inbox's Slack view (docs/inbox.md, "Reading Slack"; pure, tested in slackview.test.ts).
 // Slack sends "mrkdwn": *bold*, _italic_, ~strike~, `code`, ```code blocks```, "> " quotes, and its own <…> entities

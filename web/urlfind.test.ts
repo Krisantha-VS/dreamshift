@@ -1,7 +1,6 @@
-// Every finder of links in plain text ends an address at the same punctuation of other scripts (web/urlfind.ts).
+// Every finder of links in plain text ends an address at the punctuation of every script (urlChar in web/urlfind.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { URL_STOP } from './urlfind.ts';
 import { linkify } from './mailview.ts';
 import { urlsIn } from './inboxcalendar.ts';
 import { linksIn } from './termlinks.ts';
@@ -9,13 +8,24 @@ import { URL_RE, trimLinkEnd } from './panellinks.ts';
 import { pastedJoin } from './joinpaste.ts';
 import { toSlackText } from './slackview.ts';
 
+// Every punctuation sign outside ASCII, in every plane (ASCII punctuation is each finder's own rule).
 const stops: string[] = [];
-const one = new RegExp(`^[${URL_STOP}]$`);
-for (let c = 0x80; c <= 0xffff; c++) if (one.test(String.fromCharCode(c))) stops.push(String.fromCharCode(c));
+for (let c = 0x80; c <= 0x10ffff; c++) {
+  const ch = String.fromCodePoint(c);
+  if (/^\p{P}$/u.test(ch)) stops.push(ch);
+}
 
-test('the list holds the punctuation of each script it names', () => {
-  for (const c of ['，', '。', '：', '「', '』', '“', '«', '›', '።', '،', '؟', '۔', '।', '॥']) assert.ok(stops.includes(c), c);
-  assert.ok(!stops.includes('é') && !stops.includes('路'), 'letters stay in an address');
+test('the punctuation of every script counts, letters and symbols do not', () => {
+  for (const c of ['，', '。', '：', '「', '』', '“', '«', '›', '።', '،', '؟', '۔', '।', '॥', '།', '։', '…', '¿']) assert.ok(stops.includes(c), c);
+  for (const c of ['é', '路', 'ü', '№', '€', '😀']) assert.ok(!stops.includes(c), c);
+});
+
+test('letters, digits and symbols of every script stay in an address', () => {
+  const url = 'https://example.com/路/é/ü/№5?x=€😀';
+  assert.equal(linkify(`see ${url} next`).find((s) => s.href)?.href, url);
+  assert.deepEqual(urlsIn(`see ${url} next`), [url]);
+  assert.deepEqual(linksIn(`see ${url} next`), [url]);
+  assert.deepEqual([...`see ${url} next`.matchAll(URL_RE)].map((m) => m[3]), [url]);
 });
 
 test('mail, calendar, terminal, chat links, invite links and Slack replies all end an address there', () => {
