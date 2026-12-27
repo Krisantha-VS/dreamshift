@@ -119,6 +119,16 @@ class MessageActionsTest {
         )
     }
 
+    /** A link ends at the punctuation of other scripts, as on the web (web/urlfind.ts URL_STOP, web/panellinks.test.ts). */
+    @Test
+    fun chatLinksEndAtOtherScriptsPunctuation() {
+        val evs = listOf(ChatEvent(id = "a1", at = 1.0, kind = "assistant", text = "见 https://example.com/a，然后 https://example.com/b「x」 और https://example.com/c। y https://example.com/d، z"))
+        assertEquals(
+            listOf("https://example.com/a", "https://example.com/b", "https://example.com/c", "https://example.com/d"),
+            ChatLinks.extract(evs).map { it.url },
+        )
+    }
+
 
     @Test
     fun queuedEditRestoreExtractsQuoteAndBody() {

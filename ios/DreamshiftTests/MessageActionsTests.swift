@@ -117,6 +117,12 @@ final class MessageActionsTests: XCTestCase {
         ])
     }
 
+    /// A link ends at the punctuation of other scripts, as on the web (web/urlfind.ts URL_STOP, web/panellinks.test.ts).
+    func testChatLinksEndAtOtherScriptsPunctuation() {
+        let evs = [ChatEvent(id: "a1", at: 1, kind: "assistant", text: "见 https://example.com/a，然后 https://example.com/b「x」 और https://example.com/c। y https://example.com/d، z")]
+        XCTAssertEqual(ChatLinks.extract(evs).map(\.url), ["https://example.com/a", "https://example.com/b", "https://example.com/c", "https://example.com/d"])
+    }
+
 
     func testQueuedEditRestoreExtractsQuoteAndBody() {
         let evs = [
