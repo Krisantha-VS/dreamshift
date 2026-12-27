@@ -914,7 +914,9 @@ if systemd_up; then
     ok "only the web UI changed: no restart, working tasks keep running (the open web UI reloads on the new build)"
   fi
   # Any HTTP answer means it runs (with several people /api/settings answers 403 without a person's identity).
-  answers() { [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'x-taskdesk: 1' "http://127.0.0.1:$PORT/api/settings")" != 000 ]; }
+  # With a time limit: a port that systemd or a hung service holds takes the connection and never answers, and this
+  # install (with the lock every update waits for) would hang with it.
+  answers() { [ "$(curl -m 5 -s -o /dev/null -w '%{http_code}' -H 'x-taskdesk: 1' "http://127.0.0.1:$PORT/api/settings")" != 000 ]; }
   for _ in $(seq 1 30); do
     answers && break
     sleep 1
