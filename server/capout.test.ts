@@ -4,6 +4,7 @@ import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import { capOutput, endProcess, runCapped, signalGroup } from './capout.ts';
+import { until } from './testuntil.ts';
 
 /** A child whose stdout keeps streaming until it is killed (a login profile that prints without end). */
 function endless() {
@@ -122,8 +123,7 @@ test('endProcess with group: the whole process group goes, also a child of it; g
   assert.ok(alive(grandchild));
   await endProcess(parent, { graceMs: 0, group: true });
   assert.equal(parent.signalCode, 'SIGKILL');
-  for (let i = 0; i < 50 && alive(grandchild); i++) await new Promise((r) => setTimeout(r, 20));
-  assert.ok(!alive(grandchild), 'its child went with the group');
+  await until('its child went with the group', () => !alive(grandchild), 1000);
 });
 
 test('signalGroup: a process without a group of its own gets the signal itself', async () => {
