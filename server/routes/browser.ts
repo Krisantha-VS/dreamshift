@@ -11,6 +11,7 @@ import { extFeatureOn, notInStoreText, refreshStoreVersion, storeChannel, storeC
 import { getTask } from '../store.ts';
 import { serverUpdate } from '../serverupdate.ts';
 import { can, isAdmin } from '../authz.ts';
+import { byAgent } from '../ctx.ts';
 import { homeIpStatus, markHomeIpReady, parseUpstream, removeUpstream, saveUpstream, setAlways, testUpstream } from '../homeip.ts';
 import { userName } from '../settings.ts';
 import { type MacBrowserOp, computerChromePort, installChromeOnMac, macBrowserOnMac, macStatus, macStatusOf, openChromeStoreOnMac, pairedComputers } from '../macchannel.ts';
@@ -35,6 +36,8 @@ export function register(router: Router) {
       if (method === 'POST' && parts[2] === 'routes' && parts.length === 3) {
         const body = await readBody(req);
         const exit = typeof body.exit === 'string' && body.exit && body.exit !== 'default' ? body.exit.toLowerCase() : null;
+        // The table is the whole server's: anyone (and their agent) may move a site to careful, every other move is an admin's own.
+        if (exit !== 'careful' && (!isAdmin(ctx) || byAgent(ctx))) return json(res, 403, { error: 'Only an admin of this server moves a site to another exit or back, by their own hand in Settings › Agent browser. A site with a bot check may go to careful.' });
         try {
           return json(res, 200, await setBrowserRoute(ctx, String(body.site ?? ''), exit));
         } catch (e) {
