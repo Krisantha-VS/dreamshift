@@ -107,6 +107,7 @@ export function foldMap(original: string, collapseSpaces = false): FoldMap {
 export const fold = (s: string): string => GROUPED.test(s) ? foldMap(s).text : toneFirst(s).replace(SLOW, foldChar).toLowerCase();
 /** A modern vowel or trailing jamo can compose with the preceding character, a half-width voicing mark with the
  *  katakana before it; use the same grouping as foldMap. */
+// textin-lint: allow the two half-width voicing marks foldMap joins to the letter before them
 const GROUPED = /[\u1161-\u1175\u11a8-\u11c2\uff9e\uff9f]/u;
 /** What `fold` changes beyond ASCII lower case: every character past ASCII, and the ASCII whitespace that is not a space. */
 const SLOW = /[^\x00-\x7f]|[\t-\r]/gu;
